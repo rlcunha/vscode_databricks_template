@@ -1,0 +1,38 @@
+bundle:
+  name: databricks-pipelines
+
+# workspace.host não suporta interpolação de variáveis — deve ser literal
+workspace:
+  host: https://dbc-c6405402-d17c.cloud.databricks.com
+
+variables:
+  catalog:
+    description: "Unity Catalog principal"
+    default: "main"
+  schema_bronze:
+    default: "bronze"
+  schema_silver:
+    default: "silver"
+  schema_gold:
+    default: "gold"
+
+include:
+  - resources/pipelines/*.yml
+  - resources/jobs/*.yml
+
+targets:
+  dev:
+    mode: development   # define automaticamente development=true nos pipelines DLT
+    default: true
+    variables:
+      catalog: "dev"
+
+  staging:
+    mode: production
+    variables:
+      catalog: "staging"
+
+  prod:
+    mode: production
+    variables:
+      catalog: "main"

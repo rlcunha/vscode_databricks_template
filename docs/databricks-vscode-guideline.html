@@ -1,0 +1,961 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Databricks + VSCode — Guideline Completo</title>
+<style>
+  :root {
+    --bg: #0d1117;
+    --surface: #161b22;
+    --surface2: #21262d;
+    --border: #30363d;
+    --text: #e6edf3;
+    --muted: #8b949e;
+    --accent: #ff3621;
+    --accent2: #1f6feb;
+    --green: #3fb950;
+    --yellow: #d29922;
+    --red: #f85149;
+    --purple: #bc8cff;
+    --code-bg: #0d1117;
+    --radius: 8px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.7;
+    padding: 0;
+  }
+  /* ── Header ── */
+  .hero {
+    background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+    border-bottom: 1px solid var(--border);
+    padding: 60px 40px;
+    text-align: center;
+  }
+  .hero .badge {
+    display: inline-block;
+    background: var(--accent);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    padding: 4px 12px;
+    border-radius: 20px;
+    margin-bottom: 20px;
+  }
+  .hero h1 {
+    font-size: 2.6rem;
+    font-weight: 800;
+    letter-spacing: -1px;
+    margin-bottom: 12px;
+  }
+  .hero h1 span { color: var(--accent); }
+  .hero p { color: var(--muted); font-size: 1.1rem; max-width: 600px; margin: 0 auto; }
+  /* ── Layout ── */
+  .container { max-width: 1100px; margin: 0 auto; padding: 40px 24px 80px; }
+  /* ── TOC ── */
+  .toc {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 24px 28px;
+    margin-bottom: 48px;
+  }
+  .toc h2 { font-size: 0.85rem; text-transform: uppercase; letter-spacing: 2px; color: var(--muted); margin-bottom: 16px; }
+  .toc ol { padding-left: 20px; }
+  .toc li { margin: 6px 0; }
+  .toc a { color: var(--accent2); text-decoration: none; font-size: 0.95rem; }
+  .toc a:hover { text-decoration: underline; }
+  /* ── Sections ── */
+  section { margin-bottom: 56px; }
+  .section-header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 24px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--border);
+  }
+  .section-num {
+    background: var(--accent);
+    color: #fff;
+    font-size: 0.85rem;
+    font-weight: 700;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .section-header h2 { font-size: 1.45rem; font-weight: 700; }
+  /* ── Cards ── */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px 24px;
+    margin-bottom: 16px;
+  }
+  .card h3 { font-size: 1rem; font-weight: 600; margin-bottom: 10px; color: var(--text); }
+  .card p, .card li { font-size: 0.93rem; color: var(--muted); }
+  .card ul { padding-left: 18px; }
+  .card li { margin: 4px 0; }
+  /* ── Code blocks ── */
+  pre {
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px 20px;
+    overflow-x: auto;
+    margin: 12px 0;
+    font-size: 0.88rem;
+    line-height: 1.6;
+  }
+  code {
+    font-family: 'Cascadia Code', 'Fira Code', 'Consolas', monospace;
+    font-size: 0.88rem;
+  }
+  p code, li code {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    padding: 2px 6px;
+    border-radius: 4px;
+    color: var(--purple);
+    font-size: 0.85rem;
+  }
+  /* ── Alert boxes ── */
+  .alert {
+    border-radius: var(--radius);
+    padding: 14px 18px;
+    margin: 14px 0;
+    font-size: 0.92rem;
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+  }
+  .alert-icon { font-size: 1.1rem; flex-shrink: 0; margin-top: 1px; }
+  .alert.error { background: rgba(248,81,73,0.1); border: 1px solid rgba(248,81,73,0.3); }
+  .alert.error .alert-icon::before { content: "✗"; color: var(--red); }
+  .alert.warning { background: rgba(210,153,34,0.1); border: 1px solid rgba(210,153,34,0.3); }
+  .alert.warning .alert-icon::before { content: "⚠"; color: var(--yellow); }
+  .alert.success { background: rgba(63,185,80,0.1); border: 1px solid rgba(63,185,80,0.3); }
+  .alert.success .alert-icon::before { content: "✓"; color: var(--green); }
+  .alert.info { background: rgba(31,111,235,0.1); border: 1px solid rgba(31,111,235,0.3); }
+  .alert.info .alert-icon::before { content: "ℹ"; color: var(--accent2); }
+  .alert-body strong { display: block; margin-bottom: 4px; }
+  .alert.error strong { color: var(--red); }
+  .alert.warning strong { color: var(--yellow); }
+  .alert.success strong { color: var(--green); }
+  .alert.info strong { color: var(--accent2); }
+  /* ── Error/Fix pairs ── */
+  .error-fix { margin-bottom: 24px; }
+  .error-fix .label {
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    padding: 3px 10px;
+    border-radius: 4px 4px 0 0;
+    display: inline-block;
+  }
+  .label.err { background: rgba(248,81,73,0.2); color: var(--red); }
+  .label.fix { background: rgba(63,185,80,0.2); color: var(--green); }
+  /* ── Table ── */
+  table { width: 100%; border-collapse: collapse; font-size: 0.9rem; margin: 16px 0; }
+  th { background: var(--surface2); text-align: left; padding: 10px 14px; border: 1px solid var(--border); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 1px; color: var(--muted); }
+  td { padding: 10px 14px; border: 1px solid var(--border); color: var(--muted); vertical-align: top; }
+  td strong { color: var(--text); }
+  tr:hover td { background: rgba(255,255,255,0.02); }
+  /* ── File tree ── */
+  .file-tree {
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px 24px;
+    font-family: 'Cascadia Code', 'Fira Code', monospace;
+    font-size: 0.85rem;
+    line-height: 1.8;
+  }
+  .ft-dir { color: var(--accent2); }
+  .ft-file { color: var(--text); }
+  .ft-comment { color: var(--muted); }
+  /* ── Steps ── */
+  .steps { counter-reset: step; }
+  .step {
+    display: flex;
+    gap: 16px;
+    margin-bottom: 20px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid var(--border);
+  }
+  .step:last-child { border-bottom: none; padding-bottom: 0; }
+  .step-num {
+    counter-increment: step;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    font-size: 0.8rem;
+    font-weight: 700;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+  .step-body h4 { font-size: 0.95rem; font-weight: 600; margin-bottom: 6px; }
+  .step-body p, .step-body li { font-size: 0.9rem; color: var(--muted); }
+  /* ── Source tabs ── */
+  .source-tabs { margin-top: 8px; }
+  .source-label {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius) var(--radius) 0 0;
+    padding: 6px 14px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--muted);
+    display: inline-block;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+  .source-label.active { color: var(--accent2); border-bottom-color: var(--surface); }
+  /* ── Checklist ── */
+  .checklist { list-style: none; padding: 0; }
+  .checklist li {
+    padding: 8px 0;
+    padding-left: 28px;
+    position: relative;
+    font-size: 0.93rem;
+    color: var(--muted);
+    border-bottom: 1px solid var(--border);
+  }
+  .checklist li:last-child { border-bottom: none; }
+  .checklist li::before {
+    content: "□";
+    position: absolute;
+    left: 0;
+    color: var(--border);
+    font-size: 1rem;
+  }
+  /* ── Footer ── */
+  footer {
+    border-top: 1px solid var(--border);
+    padding: 24px 40px;
+    text-align: center;
+    color: var(--muted);
+    font-size: 0.82rem;
+  }
+  /* ── Syntax highlight colors ── */
+  .kw { color: #ff7b72; }
+  .str { color: #a5d6ff; }
+  .cm { color: #8b949e; font-style: italic; }
+  .fn { color: #d2a8ff; }
+  .var { color: #ffa657; }
+  .num { color: #79c0ff; }
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="badge">Guia de Referência</div>
+  <h1>Databricks + <span>VSCode</span></h1>
+  <p>Guideline completo — setup, configuração, erros conhecidos e adaptação de fontes de dados</p>
+</div>
+
+<div class="container">
+
+  <!-- TOC -->
+  <div class="toc">
+    <h2>Índice</h2>
+    <ol>
+      <li><a href="#s1">Pré-requisitos e extensões VSCode</a></li>
+      <li><a href="#s2">Estrutura do projeto</a></li>
+      <li><a href="#s3">Ambiente Python virtual</a></li>
+      <li><a href="#s4">Instalação da nova Databricks CLI</a></li>
+      <li><a href="#s5">Token PAT — geração e escopos</a></li>
+      <li><a href="#s6">Configuração do bundle (databricks.yml)</a></li>
+      <li><a href="#s7">Erros conhecidos e soluções</a></li>
+      <li><a href="#s8">Adaptação de fontes de dados — Bronze</a></li>
+      <li><a href="#s9">Camada Silver — qualidade com DLT Expectations</a></li>
+      <li><a href="#s10">Camada Gold — agregações analíticas</a></li>
+      <li><a href="#s11">Deploy e execução</a></li>
+      <li><a href="#s12">Testes unitários locais</a></li>
+      <li><a href="#s13">Checklist de validação</a></li>
+    </ol>
+  </div>
+
+  <!-- ══════════════════════════════════════════════ -->
+  <section id="s1">
+    <div class="section-header">
+      <div class="section-num">1</div>
+      <h2>Pré-requisitos e extensões VSCode</h2>
+    </div>
+
+    <table>
+      <tr><th>Extensão</th><th>ID</th><th>Para que serve</th></tr>
+      <tr><td><strong>Databricks</strong></td><td><code>databricks.databricks</code></td><td>Sincronizar arquivos, executar remotamente, navegar no workspace</td></tr>
+      <tr><td><strong>Python</strong></td><td><code>ms-python.python</code></td><td>IntelliSense e debugging Python</td></tr>
+      <tr><td><strong>Pylance</strong></td><td><code>ms-python.vscode-pylance</code></td><td>Type checking — usar modo <code>basic</code></td></tr>
+      <tr><td><strong>Jupyter</strong></td><td><code>ms-toolsai.jupyter</code></td><td>Notebooks .ipynb no VSCode</td></tr>
+      <tr><td><strong>Ruff</strong></td><td><code>charliermarsh.ruff</code></td><td>Linter + formatter Python (substitui flake8+isort)</td></tr>
+      <tr><td><strong>YAML</strong></td><td><code>redhat.vscode-yaml</code></td><td>Validação de YAML (databricks.yml, resources/)</td></tr>
+    </table>
+
+    <div class="alert info">
+      <div class="alert-icon"></div>
+      <div class="alert-body">
+        <strong>Dica de Pylance</strong>
+        Use <code>"python.analysis.typeCheckingMode": "basic"</code> — o modo <code>strict</code> gera centenas de falsos positivos do PySpark. O módulo <code>dlt</code> aparecerá como warning amarelo porque só existe no cluster Databricks, não localmente.
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════════════ -->
+  <section id="s2">
+    <div class="section-header">
+      <div class="section-num">2</div>
+      <h2>Estrutura do projeto</h2>
+    </div>
+
+    <div class="file-tree">
+<span class="ft-dir">databricks-pipelines/</span><br>
+├── <span class="ft-dir">.vscode/</span><br>
+│   ├── <span class="ft-file">extensions.json</span>   <span class="ft-comment"># extensões recomendadas</span><br>
+│   └── <span class="ft-file">settings.json</span>     <span class="ft-comment"># Python, Pylance, Ruff, testes</span><br>
+├── <span class="ft-dir">src/</span><br>
+│   ├── <span class="ft-dir">pipelines/</span><br>
+│   │   ├── <span class="ft-dir">bronze/</span>        <span class="ft-comment"># Ingestão raw (AutoLoader / JDBC / API)</span><br>
+│   │   ├── <span class="ft-dir">silver/</span>        <span class="ft-comment"># Limpeza + DLT Expectations</span><br>
+│   │   └── <span class="ft-dir">gold/</span>          <span class="ft-comment"># Agregações para consumo analítico</span><br>
+│   ├── <span class="ft-dir">jobs/</span>             <span class="ft-comment"># Tasks de Workflows (não-DLT)</span><br>
+│   └── <span class="ft-dir">utils/</span><br>
+│       ├── <span class="ft-file">spark_session.py</span>  <span class="ft-comment"># SparkSession local para testes</span><br>
+│       └── <span class="ft-file">catalog.py</span>       <span class="ft-comment"># Helper {catalog}.{schema}.{table}</span><br>
+├── <span class="ft-dir">resources/</span><br>
+│   ├── <span class="ft-dir">pipelines/</span>         <span class="ft-comment"># YAML DAB para DLT Pipelines</span><br>
+│   └── <span class="ft-dir">jobs/</span>              <span class="ft-comment"># YAML DAB para Databricks Workflows</span><br>
+├── <span class="ft-dir">tests/</span><br>
+│   ├── <span class="ft-dir">unit/</span>              <span class="ft-comment"># PySpark local (sem cluster)</span><br>
+│   └── <span class="ft-dir">integration/</span>       <span class="ft-comment"># Contra workspace real</span><br>
+├── <span class="ft-dir">docs/</span>                 <span class="ft-comment"># Este guideline</span><br>
+├── <span class="ft-file">databricks.yml</span>       <span class="ft-comment"># Bundle principal (targets: dev/staging/prod)</span><br>
+├── <span class="ft-file">requirements.txt</span><br>
+├── <span class="ft-file">pyproject.toml</span>       <span class="ft-comment"># Config black, ruff, pytest</span><br>
+├── <span class="ft-file">.env.example</span><br>
+└── <span class="ft-file">.gitignore</span>           <span class="ft-comment"># NUNCA versionar .env ou tokens</span>
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════════════ -->
+  <section id="s3">
+    <div class="section-header">
+      <div class="section-num">3</div>
+      <h2>Ambiente Python virtual</h2>
+    </div>
+
+    <div class="steps">
+      <div class="step">
+        <div class="step-num"></div>
+        <div class="step-body">
+          <h4>Criar e ativar o venv</h4>
+          <pre><code><span class="cm"># PowerShell no diretório do projeto</span>
+python -m venv .venv
+.venv\Scripts\Activate.ps1</code></pre>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num"></div>
+        <div class="step-body">
+          <h4>Instalar dependências</h4>
+          <pre><code>pip install --upgrade pip
+pip install -r requirements.txt</code></pre>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num"></div>
+        <div class="step-body">
+          <h4>Selecionar o interpretador no VSCode</h4>
+          <p>Ctrl+Shift+P → <strong>Python: Select Interpreter</strong> → selecione <code>.venv\Scripts\python.exe</code></p>
+        </div>
+      </div>
+    </div>
+
+    <div class="alert warning">
+      <div class="alert-icon"></div>
+      <div class="alert-body">
+        <strong>Python 3.13 + PySpark</strong>
+        PySpark 3.5 não é oficialmente suportado no Python 3.13. Se houver erros de instalação, use Python 3.11: <code>py -3.11 -m venv .venv</code>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════════════ -->
+  <section id="s4">
+    <div class="section-header">
+      <div class="section-num">4</div>
+      <h2>Instalação da nova Databricks CLI</h2>
+    </div>
+
+    <div class="alert error">
+      <div class="alert-icon"></div>
+      <div class="alert-body">
+        <strong>CLI legada vs. nova CLI</strong>
+        O <code>pip install databricks-cli</code> instala a versão legada (Python) que <strong>não suporta Asset Bundles</strong>. O comando <code>databricks bundle</code> só existe na nova CLI (Go binary, v0.200+).
+      </div>
+    </div>
+
+    <h3 style="margin: 20px 0 10px; font-size: 1rem;">Instalação via download direto (Windows)</h3>
+    <pre><code><span class="cm"># PowerShell — baixa e instala automaticamente</span>
+$release = Invoke-RestMethod "https://api.github.com/repos/databricks/cli/releases/latest"
+$asset   = $release.assets | Where-Object { $_.name -like "*windows_amd64*.zip" }
+$dest    = "$env:USERPROFILE\AppData\Local\databricks-cli"
+New-Item -ItemType Directory -Force -Path $dest | Out-Null
+Invoke-WebRequest $asset.browser_download_url -OutFile "$dest\cli.zip" -UseBasicParsing
+Expand-Archive "$dest\cli.zip" -DestinationPath $dest -Force
+
+<span class="cm"># Adicionar ao PATH do usuário</span>
+$path = [Environment]::GetEnvironmentVariable("PATH","User")
+[Environment]::SetEnvironmentVariable("PATH","$path;$dest","User")
+
+<span class="cm"># Verificar</span>
+& "$dest\databricks.exe" version</code></pre>
+
+    <div class="alert info">
+      <div class="alert-icon"></div>
+      <div class="alert-body">
+        <strong>Alias útil</strong>
+        Para não digitar o caminho completo no terminal atual, use:<br>
+        <code>Set-Alias databricks "$env:USERPROFILE\AppData\Local\databricks-cli\databricks.exe"</code><br>
+        Em novos terminais o PATH já funciona automaticamente.
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════════════ -->
+  <section id="s5">
+    <div class="section-header">
+      <div class="section-num">5</div>
+      <h2>Token PAT — geração e escopos</h2>
+    </div>
+
+    <div class="steps">
+      <div class="step">
+        <div class="step-num"></div>
+        <div class="step-body">
+          <h4>No workspace Databricks</h4>
+          <p>Avatar (canto superior direito) → <strong>Settings</strong> → <strong>Developer</strong> → <strong>Access tokens</strong> → <strong>Generate new token</strong></p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num"></div>
+        <div class="step-body">
+          <h4>Configurar o token</h4>
+          <p>Comment: <code>vscode-local</code> | Lifetime: <code>90</code> dias | Aba: <strong>Other APIs</strong></p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num"></div>
+        <div class="step-body">
+          <h4>Escopos necessários (marcar apenas estes 5)</h4>
+          <table>
+            <tr><th>Escopo</th><th>Necessário para</th></tr>
+            <tr><td><strong>clusters</strong></td><td>Criar e gerenciar clusters dos jobs</td></tr>
+            <tr><td><strong>jobs</strong></td><td>Deploy e execução de Databricks Workflows</td></tr>
+            <tr><td><strong>pipelines</strong></td><td>Deploy e execução de Delta Live Tables</td></tr>
+            <tr><td><strong>workspace</strong></td><td>Sincronizar notebooks e arquivos</td></tr>
+            <tr><td><strong>files</strong></td><td>Operações em DBFS / Unity Catalog</td></tr>
+          </table>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num"></div>
+        <div class="step-body">
+          <h4>Configurar a CLI</h4>
+          <pre><code>& "$env:USERPROFILE\AppData\Local\databricks-cli\databricks.exe" configure
+<span class="cm"># Host: https://dbc-XXXX.cloud.databricks.com</span>
+<span class="cm"># Token: dapi...  ← copiar imediatamente, aparece só uma vez</span></code></pre>
+        </div>
+      </div>
+    </div>
+
+    <div class="alert warning">
+      <div class="alert-icon"></div>
+      <div class="alert-body">
+        <strong>Segurança</strong>
+        Nunca commite o token. O arquivo <code>~/.databrickscfg</code> (gerado pelo configure) fica fora do repositório. Confirme que <code>.env</code> está no <code>.gitignore</code>.
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════════════ -->
+  <section id="s6">
+    <div class="section-header">
+      <div class="section-num">6</div>
+      <h2>Configuração do bundle (databricks.yml)</h2>
+    </div>
+
+    <pre><code><span class="kw">bundle</span>:
+  <span class="kw">name</span>: databricks-pipelines
+
+<span class="cm"># workspace.host NÃO aceita interpolação de variáveis — deve ser literal</span>
+<span class="kw">workspace</span>:
+  <span class="kw">host</span>: <span class="str">https://dbc-XXXX.cloud.databricks.com</span>
+
+<span class="kw">variables</span>:
+  <span class="kw">catalog</span>:
+    <span class="kw">default</span>: <span class="str">"main"</span>
+  <span class="kw">schema_bronze</span>:
+    <span class="kw">default</span>: <span class="str">"bronze"</span>
+  <span class="kw">schema_silver</span>:
+    <span class="kw">default</span>: <span class="str">"silver"</span>
+  <span class="kw">schema_gold</span>:
+    <span class="kw">default</span>: <span class="str">"gold"</span>
+
+<span class="kw">include</span>:
+  - <span class="str">resources/pipelines/*.yml</span>
+  - <span class="str">resources/jobs/*.yml</span>
+
+<span class="kw">targets</span>:
+  <span class="kw">dev</span>:
+    <span class="kw">mode</span>: development    <span class="cm"># ativa development=true nos pipelines DLT automaticamente</span>
+    <span class="kw">default</span>: <span class="num">true</span>
+    <span class="kw">variables</span>:
+      <span class="kw">catalog</span>: <span class="str">"dev"</span>
+  <span class="kw">prod</span>:
+    <span class="kw">mode</span>: production
+    <span class="kw">variables</span>:
+      <span class="kw">catalog</span>: <span class="str">"main"</span></code></pre>
+  </section>
+
+  <!-- ══════════════════════════════════════════════ -->
+  <section id="s7">
+    <div class="section-header">
+      <div class="section-num">7</div>
+      <h2>Erros conhecidos e soluções</h2>
+    </div>
+
+    <!-- Erro 1 -->
+    <div class="error-fix">
+      <div class="label err">Erro</div>
+      <pre><code>Error: No such command 'bundle'
+Warning: The version of the CLI you are using is deprecated.</code></pre>
+      <div class="label fix">Solução</div>
+      <pre><code><span class="cm"># A CLI instalada via pip é a versão legada. Instale a nova (Go binary).</span>
+<span class="cm"># Veja a Seção 4 deste guia para os comandos de instalação.</span></code></pre>
+    </div>
+
+    <!-- Erro 2 -->
+    <div class="error-fix">
+      <div class="label err">Erro</div>
+      <pre><code>Error: failed during request visitor: parse "https://${var.workspace_host}":
+invalid character "{" in host name</code></pre>
+      <div class="label fix">Solução</div>
+      <pre><code><span class="cm"># workspace.host não suporta ${var.*}. Use o valor literal:</span>
+<span class="kw">workspace</span>:
+  <span class="kw">host</span>: <span class="str">https://dbc-XXXX.cloud.databricks.com</span>  <span class="cm"># ← sem variável</span></code></pre>
+    </div>
+
+    <!-- Erro 3 -->
+    <div class="error-fix">
+      <div class="label err">Erro</div>
+      <pre><code>Warning: expected bool, found string
+  at resources.pipelines.medallion_pipeline.development</code></pre>
+      <div class="label fix">Solução</div>
+      <pre><code><span class="cm"># ${bundle.target == "dev"} retorna string, não bool.
+# Remova o campo — mode: development no target já ativa automaticamente.</span>
+
+<span class="cm"># ❌ ERRADO</span>
+development: ${bundle.target == "dev"}
+
+<span class="cm"># ✓ CORRETO — remover a linha; o target dev cuida disso</span></code></pre>
+    </div>
+
+    <!-- Erro 4 -->
+    <div class="error-fix">
+      <div class="label err">Erro</div>
+      <pre><code>Unable to load schema from 'https://databricks.com/databricks-asset-bundle.json': No content.</code></pre>
+      <div class="label fix">Solução</div>
+      <pre><code><span class="cm"># Remova o bloco yaml.schemas do .vscode/settings.json.
+# A extensão Databricks valida databricks.yml nativamente.</span></code></pre>
+    </div>
+
+    <!-- Erro 5 -->
+    <div class="error-fix">
+      <div class="label err">Erro</div>
+      <pre><code>AnalysisException: Table or view not found: dev.bronze.raw_events</code></pre>
+      <div class="label fix">Solução</div>
+      <pre><code><span class="cm"># O catalog "dev" ou o schema não existem no Unity Catalog.
+# Crie-os antes do primeiro deploy:</span>
+CREATE CATALOG IF NOT EXISTS dev;
+CREATE SCHEMA IF NOT EXISTS dev.bronze;
+CREATE SCHEMA IF NOT EXISTS dev.silver;
+CREATE SCHEMA IF NOT EXISTS dev.gold;</code></pre>
+    </div>
+
+    <!-- Erro 6 -->
+    <div class="error-fix">
+      <div class="label err">Erro</div>
+      <pre><code>PathNotFoundException: /mnt/landing/events/ does not exist</code></pre>
+      <div class="label fix">Solução</div>
+      <pre><code><span class="cm"># O path de ingestão não existe no storage. Veja a Seção 8
+# para adaptar a fonte de dados correta ao seu ambiente.</span></code></pre>
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════════════ -->
+  <section id="s8">
+    <div class="section-header">
+      <div class="section-num">8</div>
+      <h2>Adaptação de fontes de dados — Camada Bronze</h2>
+    </div>
+
+    <p style="color:var(--muted); margin-bottom: 20px;">Escolha o padrão correspondente à sua fonte e substitua no arquivo <code>src/pipelines/bronze/ingest_raw.py</code>.</p>
+
+    <!-- Fonte 1: AutoLoader ADLS -->
+    <div class="card">
+      <h3>Opção A — Azure Data Lake Storage (ADLS) com AutoLoader</h3>
+      <p style="margin-bottom: 12px;">Ideal para arquivos JSON, CSV ou Parquet chegando continuamente em um container.</p>
+      <pre><code><span class="kw">import</span> dlt
+<span class="kw">from</span> pyspark.sql <span class="kw">import</span> functions <span class="kw">as</span> F
+
+catalog       = spark.conf.get(<span class="str">"catalog"</span>, <span class="str">"main"</span>)
+bronze_schema = spark.conf.get(<span class="str">"bronze_schema"</span>, <span class="str">"bronze"</span>)
+
+<span class="cm"># Formato: abfss://&lt;container&gt;@&lt;account&gt;.dfs.core.windows.net/&lt;path&gt;</span>
+STORAGE_PATH   = <span class="str">"abfss://raw@mystorage.dfs.core.windows.net/events/"</span>
+CHECKPOINT_PATH = <span class="str">"abfss://checkpoints@mystorage.dfs.core.windows.net/bronze/events/"</span>
+
+<span class="fn">@dlt.table</span>(
+    name=<span class="fn">f</span><span class="str">"{catalog}.{bronze_schema}.raw_events"</span>,
+    comment=<span class="str">"Ingestão de eventos via AutoLoader — ADLS"</span>,
+    table_properties={<span class="str">"quality"</span>: <span class="str">"bronze"</span>},
+)
+<span class="kw">def</span> <span class="fn">raw_events</span>():
+    <span class="kw">return</span> (
+        spark.readStream.format(<span class="str">"cloudFiles"</span>)
+        .option(<span class="str">"cloudFiles.format"</span>, <span class="str">"json"</span>)         <span class="cm"># csv | parquet | avro</span>
+        .option(<span class="str">"cloudFiles.inferColumnTypes"</span>, <span class="str">"true"</span>)
+        .option(<span class="str">"cloudFiles.schemaLocation"</span>, CHECKPOINT_PATH + <span class="str">"schema"</span>)
+        .load(STORAGE_PATH)
+        .withColumn(<span class="str">"_ingest_ts"</span>, F.current_timestamp())
+        .withColumn(<span class="str">"_source_file"</span>, F.input_file_name())
+    )</code></pre>
+    </div>
+
+    <!-- Fonte 2: CSV com header -->
+    <div class="card">
+      <h3>Opção B — Arquivos CSV (batch, header fixo)</h3>
+      <p style="margin-bottom: 12px;">Quando os arquivos chegam em lote com schema conhecido.</p>
+      <pre><code><span class="fn">@dlt.table</span>(name=<span class="fn">f</span><span class="str">"{catalog}.{bronze_schema}.raw_sales"</span>)
+<span class="kw">def</span> <span class="fn">raw_sales</span>():
+    <span class="kw">return</span> (
+        spark.readStream.format(<span class="str">"cloudFiles"</span>)
+        .option(<span class="str">"cloudFiles.format"</span>, <span class="str">"csv"</span>)
+        .option(<span class="str">"cloudFiles.inferColumnTypes"</span>, <span class="str">"true"</span>)
+        .option(<span class="str">"header"</span>, <span class="str">"true"</span>)
+        .option(<span class="str">"sep"</span>, <span class="str">";"</span>)                            <span class="cm"># separador CSV Brasil</span>
+        .option(<span class="str">"encoding"</span>, <span class="str">"UTF-8"</span>)
+        .option(<span class="str">"cloudFiles.schemaLocation"</span>, <span class="str">"/checkpoints/bronze/sales/schema"</span>)
+        .load(<span class="str">"abfss://landing@mystorage.dfs.core.windows.net/vendas/"</span>)
+        .withColumn(<span class="str">"_ingest_ts"</span>, F.current_timestamp())
+    )</code></pre>
+    </div>
+
+    <!-- Fonte 3: JDBC / SQL Server -->
+    <div class="card">
+      <h3>Opção C — Banco de dados relacional via JDBC (SQL Server / PostgreSQL / MySQL)</h3>
+      <p style="margin-bottom: 12px;">Para replicar tabelas de bancos transacionais. Use em jobs (não DLT streaming).</p>
+      <pre><code><span class="cm"># src/jobs/ingest_jdbc_bronze.py</span>
+<span class="kw">from</span> pyspark.sql <span class="kw">import</span> SparkSession
+<span class="kw">from</span> pyspark.sql <span class="kw">import</span> functions <span class="kw">as</span> F
+
+spark = SparkSession.builder.getOrCreate()
+
+JDBC_URL  = <span class="str">"jdbc:sqlserver://server.database.windows.net:1433;database=MyDB"</span>
+JDBC_OPTS = {
+    <span class="str">"user"</span>:               dbutils.secrets.get(<span class="str">"scope"</span>, <span class="str">"jdbc-user"</span>),
+    <span class="str">"password"</span>:           dbutils.secrets.get(<span class="str">"scope"</span>, <span class="str">"jdbc-password"</span>),
+    <span class="str">"driver"</span>:             <span class="str">"com.microsoft.sqlserver.jdbc.SQLServerDriver"</span>,
+    <span class="str">"numPartitions"</span>:      <span class="str">"8"</span>,
+    <span class="str">"partitionColumn"</span>:    <span class="str">"id"</span>,
+    <span class="str">"lowerBound"</span>:         <span class="str">"1"</span>,
+    <span class="str">"upperBound"</span>:         <span class="str">"1000000"</span>,
+    <span class="str">"fetchsize"</span>:          <span class="str">"10000"</span>,
+}
+
+catalog = spark.conf.get(<span class="str">"catalog"</span>, <span class="str">"main"</span>)
+schema  = spark.conf.get(<span class="str">"bronze_schema"</span>, <span class="str">"bronze"</span>)
+
+df = (
+    spark.read.format(<span class="str">"jdbc"</span>)
+    .option(<span class="str">"url"</span>, JDBC_URL)
+    .option(<span class="str">"dbtable"</span>, <span class="str">"dbo.Pedidos"</span>)
+    .options(**JDBC_OPTS)
+    .load()
+    .withColumn(<span class="str">"_ingest_ts"</span>, F.current_timestamp())
+)
+
+<span class="cm"># Salva como Delta no Unity Catalog</span>
+(
+    df.write.format(<span class="str">"delta"</span>)
+    .mode(<span class="str">"overwrite"</span>)
+    .option(<span class="str">"overwriteSchema"</span>, <span class="str">"true"</span>)
+    .saveAsTable(<span class="fn">f</span><span class="str">"{catalog}.{schema}.raw_pedidos"</span>)
+)</code></pre>
+      <div class="alert warning">
+        <div class="alert-icon"></div>
+        <div class="alert-body">
+          <strong>Segredos via Databricks Secrets</strong>
+          Nunca coloque credenciais em código. Use <code>dbutils.secrets.get("scope","key")</code>. Crie o scope via CLI: <code>databricks secrets create-scope --scope myscope</code>
+        </div>
+      </div>
+    </div>
+
+    <!-- Fonte 4: Delta existente -->
+    <div class="card">
+      <h3>Opção D — Tabela Delta existente no Unity Catalog (bronze para silver diretamente)</h3>
+      <p style="margin-bottom: 12px;">Quando os dados já estão em Delta e você só precisa ler no pipeline DLT.</p>
+      <pre><code><span class="fn">@dlt.table</span>(name=<span class="fn">f</span><span class="str">"{catalog}.{bronze_schema}.raw_orders"</span>)
+<span class="kw">def</span> <span class="fn">raw_orders</span>():
+    <span class="cm"># Leitura streaming de tabela Delta existente</span>
+    <span class="kw">return</span> spark.readStream.format(<span class="str">"delta"</span>).table(<span class="str">"legacy_catalog.legacy_schema.orders"</span>)</code></pre>
+    </div>
+
+    <!-- Fonte 5: API REST -->
+    <div class="card">
+      <h3>Opção E — API REST (ingestão via Python Job)</h3>
+      <p style="margin-bottom: 12px;">Para fontes sem conector nativo. Use um job Python que chama a API e salva em Delta.</p>
+      <pre><code><span class="cm"># src/jobs/ingest_api_bronze.py</span>
+<span class="kw">import</span> requests, json
+<span class="kw">from</span> pyspark.sql <span class="kw">import</span> SparkSession
+<span class="kw">from</span> pyspark.sql <span class="kw">import</span> functions <span class="kw">as</span> F
+<span class="kw">from</span> pyspark.sql.types <span class="kw">import</span> StringType
+
+spark   = SparkSession.builder.getOrCreate()
+catalog = spark.conf.get(<span class="str">"catalog"</span>, <span class="str">"main"</span>)
+schema  = spark.conf.get(<span class="str">"bronze_schema"</span>, <span class="str">"bronze"</span>)
+
+API_URL = <span class="str">"https://api.example.com/v1/events"</span>
+token   = dbutils.secrets.get(<span class="str">"scope"</span>, <span class="str">"api-token"</span>)
+
+response = requests.get(API_URL, headers={<span class="str">"Authorization"</span>: <span class="fn">f</span><span class="str">"Bearer {token}"</span>})
+records  = response.json()[<span class="str">"data"</span>]
+
+df = (
+    spark.createDataFrame(records)
+    .withColumn(<span class="str">"_ingest_ts"</span>, F.current_timestamp())
+    .withColumn(<span class="str">"_raw_json"</span>, F.to_json(F.struct(<span class="str">"*"</span>)).cast(StringType()))
+)
+
+df.write.format(<span class="str">"delta"</span>).mode(<span class="str">"append"</span>).saveAsTable(<span class="fn">f</span><span class="str">"{catalog}.{schema}.raw_api_events"</span>)</code></pre>
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════════════ -->
+  <section id="s9">
+    <div class="section-header">
+      <div class="section-num">9</div>
+      <h2>Camada Silver — qualidade com DLT Expectations</h2>
+    </div>
+
+    <table>
+      <tr><th>Decorator</th><th>Comportamento</th><th>Quando usar</th></tr>
+      <tr><td><code>@dlt.expect</code></td><td>Registra violações como métrica, mantém a linha</td><td>Monitoramento — campo opcional</td></tr>
+      <tr><td><code>@dlt.expect_or_drop</code></td><td>Remove a linha inválida</td><td>Campo obrigatório, negócio exige qualidade</td></tr>
+      <tr><td><code>@dlt.expect_or_fail</code></td><td>Para o pipeline inteiro</td><td>Zero tolerância (financeiro, compliance)</td></tr>
+    </table>
+
+    <pre><code><span class="fn">@dlt.table</span>(
+    name=<span class="fn">f</span><span class="str">"{catalog}.{silver_schema}.orders_cleaned"</span>,
+    comment=<span class="str">"Pedidos limpos com regras de qualidade"</span>,
+)
+<span class="fn">@dlt.expect_or_drop</span>(<span class="str">"order_id obrigatório"</span>,    <span class="str">"order_id IS NOT NULL"</span>)
+<span class="fn">@dlt.expect_or_drop</span>(<span class="str">"valor positivo"</span>,          <span class="str">"total_amount > 0"</span>)
+<span class="fn">@dlt.expect_or_drop</span>(<span class="str">"data válida"</span>,             <span class="str">"order_date >= '2020-01-01'"</span>)
+<span class="fn">@dlt.expect</span>(<span class="str">"desconto razoável"</span>,            <span class="str">"discount_pct <= 0.5"</span>)  <span class="cm"># métrica, não remove</span>
+<span class="kw">def</span> <span class="fn">orders_cleaned</span>():
+    <span class="kw">return</span> (
+        dlt.read_stream(<span class="fn">f</span><span class="str">"{catalog}.{bronze_schema}.raw_orders"</span>)
+        .withColumn(<span class="str">"order_date"</span>,    F.to_date(<span class="str">"order_date"</span>, <span class="str">"yyyy-MM-dd"</span>))
+        .withColumn(<span class="str">"total_amount"</span>,  F.col(<span class="str">"total_amount"</span>).cast(<span class="str">"double"</span>))
+        .withColumn(<span class="str">"discount_pct"</span>,  F.col(<span class="str">"discount_pct"</span>).cast(<span class="str">"double"</span>))
+        .withColumn(<span class="str">"customer_id"</span>,   F.col(<span class="str">"customer_id"</span>).cast(<span class="str">"long"</span>))
+        .drop(<span class="str">"_source_file"</span>, <span class="str">"_raw_json"</span>)
+    )</code></pre>
+  </section>
+
+  <!-- ══════════════════════════════════════════════ -->
+  <section id="s10">
+    <div class="section-header">
+      <div class="section-num">10</div>
+      <h2>Camada Gold — agregações analíticas</h2>
+    </div>
+
+    <pre><code><span class="fn">@dlt.table</span>(
+    name=<span class="fn">f</span><span class="str">"{catalog}.{gold_schema}.daily_revenue"</span>,
+    comment=<span class="str">"Receita diária por categoria — consumo por BI e relatórios"</span>,
+    table_properties={<span class="str">"quality"</span>: <span class="str">"gold"</span>},
+)
+<span class="kw">def</span> <span class="fn">daily_revenue</span>():
+    <span class="kw">return</span> (
+        dlt.read(<span class="fn">f</span><span class="str">"{catalog}.{silver_schema}.orders_cleaned"</span>)  <span class="cm"># batch, não streaming</span>
+        .groupBy(<span class="str">"order_date"</span>, <span class="str">"category"</span>)
+        .agg(
+            F.count(<span class="str">"order_id"</span>).alias(<span class="str">"total_orders"</span>),
+            F.sum(<span class="str">"total_amount"</span>).alias(<span class="str">"total_revenue"</span>),
+            F.avg(<span class="str">"total_amount"</span>).alias(<span class="str">"avg_ticket"</span>),
+            F.countDistinct(<span class="str">"customer_id"</span>).alias(<span class="str">"unique_customers"</span>),
+        )
+        .withColumn(<span class="str">"_updated_at"</span>, F.current_timestamp())
+    )</code></pre>
+
+    <div class="alert info">
+      <div class="alert-icon"></div>
+      <div class="alert-body">
+        <strong>dlt.read vs dlt.read_stream</strong>
+        Use <code>dlt.read_stream()</code> na Silver (para processar incrementalmente). Use <code>dlt.read()</code> na Gold (leitura completa para re-agregar corretamente).
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════════════ -->
+  <section id="s11">
+    <div class="section-header">
+      <div class="section-num">11</div>
+      <h2>Deploy e execução</h2>
+    </div>
+
+    <pre><code><span class="cm"># Alias para encurtar o comando (execute no PowerShell primeiro)</span>
+Set-Alias databricks "$env:USERPROFILE\AppData\Local\databricks-cli\databricks.exe"
+
+<span class="cm"># 1. Validar bundle</span>
+databricks bundle validate
+
+<span class="cm"># 2. Deploy no dev</span>
+databricks bundle deploy --target dev
+
+<span class="cm"># 3. Executar o pipeline DLT</span>
+databricks bundle run medallion_pipeline --target dev
+
+<span class="cm"># 4. Executar o Workflow</span>
+databricks bundle run medallion_workflow --target dev
+
+<span class="cm"># 5. Ver status</span>
+databricks bundle run medallion_pipeline --target dev --no-wait
+databricks pipelines get --pipeline-id &lt;id&gt;
+
+<span class="cm"># 6. Deploy em produção</span>
+databricks bundle deploy --target prod
+databricks bundle run medallion_pipeline --target prod</code></pre>
+
+    <table style="margin-top: 16px;">
+      <tr><th>Target</th><th>mode</th><th>Catalog</th><th>DLT Development</th></tr>
+      <tr><td><strong>dev</strong></td><td>development</td><td>dev</td><td>Sim (sem cobrança de DBUs extras)</td></tr>
+      <tr><td><strong>staging</strong></td><td>production</td><td>staging</td><td>Não</td></tr>
+      <tr><td><strong>prod</strong></td><td>production</td><td>main</td><td>Não</td></tr>
+    </table>
+  </section>
+
+  <!-- ══════════════════════════════════════════════ -->
+  <section id="s12">
+    <div class="section-header">
+      <div class="section-num">12</div>
+      <h2>Testes unitários locais</h2>
+    </div>
+
+    <pre><code><span class="cm"># tests/unit/test_silver_orders.py</span>
+<span class="kw">import</span> pytest
+<span class="kw">from</span> pyspark.sql <span class="kw">import</span> Row, functions <span class="kw">as</span> F
+<span class="kw">from</span> src.utils.spark_session <span class="kw">import</span> get_local_spark
+
+<span class="fn">@pytest.fixture</span>(scope=<span class="str">"session"</span>)
+<span class="kw">def</span> <span class="fn">spark</span>():
+    <span class="kw">return</span> get_local_spark(<span class="str">"TestSilver"</span>)
+
+<span class="kw">def</span> <span class="fn">test_drop_null_order_id</span>(spark):
+    df = spark.createDataFrame([
+        Row(order_id=<span class="str">"A1"</span>, total_amount=<span class="num">100.0</span>),
+        Row(order_id=<span class="num">None</span>, total_amount=<span class="num">50.0</span>),
+    ])
+    result = df.filter(F.col(<span class="str">"order_id"</span>).isNotNull())
+    <span class="kw">assert</span> result.count() == <span class="num">1</span>
+
+<span class="kw">def</span> <span class="fn">test_cast_total_amount</span>(spark):
+    df = spark.createDataFrame([Row(total_amount=<span class="str">"99.90"</span>)])
+    result = df.withColumn(<span class="str">"total_amount"</span>, F.col(<span class="str">"total_amount"</span>).cast(<span class="str">"double"</span>))
+    <span class="kw">assert</span> result.first().total_amount == <span class="num">99.90</span></code></pre>
+
+    <pre><code><span class="cm"># Executar testes</span>
+pytest tests/unit/ -v
+
+<span class="cm"># Com cobertura</span>
+pytest tests/unit/ --cov=src --cov-report=html</code></pre>
+
+    <div class="alert warning">
+      <div class="alert-icon"></div>
+      <div class="alert-body">
+        <strong>Nunca instanciar SparkSession diretamente nos testes</strong>
+        Sempre use <code>get_local_spark()</code> de <code>src/utils/spark_session.py</code> — ele configura o Delta Lake corretamente para testes locais.
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════════════ -->
+  <section id="s13">
+    <div class="section-header">
+      <div class="section-num">13</div>
+      <h2>Checklist de validação</h2>
+    </div>
+
+    <div class="card">
+      <h3>Ambiente</h3>
+      <ul class="checklist">
+        <li>Nova Databricks CLI instalada (<code>databricks version</code> mostra v0.200+)</li>
+        <li>Ambiente virtual <code>.venv</code> criado e selecionado no VSCode</li>
+        <li>Extensão Databricks instalada no VSCode</li>
+        <li>Pylance configurado com <code>typeCheckingMode: basic</code></li>
+        <li>Token PAT gerado com os 5 escopos corretos</li>
+        <li><code>databricks configure</code> executado com sucesso</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Bundle</h3>
+      <ul class="checklist">
+        <li><code>databricks.yml</code> com host literal (sem interpolação de variáveis)</li>
+        <li><code>databricks bundle validate</code> retorna <strong>Validation OK!</strong></li>
+        <li>Catalogs e schemas criados no Unity Catalog (dev, bronze, silver, gold)</li>
+        <li>Paths de storage apontando para fontes reais</li>
+        <li>Credenciais JDBC/API armazenadas em Databricks Secrets (não em código)</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Código</h3>
+      <ul class="checklist">
+        <li>Bronze: colunas <code>_ingest_ts</code> e <code>_source_file</code> presentes</li>
+        <li>Silver: <code>@dlt.expect_or_drop</code> em todos os campos obrigatórios</li>
+        <li>Gold: usando <code>dlt.read()</code> (batch, não stream)</li>
+        <li>Variáveis lidas via <code>spark.conf.get()</code>, não hardcoded</li>
+        <li>Testes unitários passando localmente</li>
+        <li><code>.env</code> no <code>.gitignore</code> e fora do controle de versão</li>
+      </ul>
+    </div>
+  </section>
+
+</div>
+
+<footer>
+  Databricks + VSCode Guideline · Projeto: <code>databricks-pipelines</code> · Workspace: <code>dbc-c6405402-d17c.cloud.databricks.com</code>
+</footer>
+
+</body>
+</html>

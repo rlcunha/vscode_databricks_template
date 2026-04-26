@@ -1,0 +1,15 @@
+# Normaliza line endings automaticamente
+* text=auto
+
+# Scripts shell sempre com LF (Linux)
+*.sh text eol=lf
+
+# Python e YAML com LF
+*.py text eol=lf
+*.yml text eol=lf
+*.yaml text eol=lf
+
+# Binários — sem conversão
+*.png binary
+*.jpg binary
+*.zip binary
